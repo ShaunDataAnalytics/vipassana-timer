@@ -1,0 +1,25 @@
+{
+  "name": "Vipassana 20m — Anapana 5m Switch",
+  "short_name": "Vipassana",
+  "description": "20-minute meditation timer with a warm singing-bowl chime at 5:00 to transition from Anapana to Vipassana, and 3 closing bells at 20:00.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05070d",
+  "theme_color": "#05070d",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vipassana" />
+  <meta name="theme-color" content="#05070d" />
+  <title>Vipassana 20m — Anapana 5m Switch</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+
+  <style>
+    :root {
+      --bg: #05070d;
+      --surface: rgba(255, 255, 255, 0.045);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #ece7de;
+      --muted: #8a93a6;
+      --gold: #e3a857;
+      --gold-soft: rgba(227, 168, 87, 0.16);
+      --teal: #57b3ae;
+      --teal-soft: rgba(87, 179, 174, 0.16);
+      --done: #d4b872;
+      --accent: var(--gold);
+      --accent-soft: var(--gold-soft);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-top: max(18px, env(safe-area-inset-top));
+      padding-bottom: max(22px, env(safe-area-inset-bottom));
+      padding-left: max(20px, env(safe-area-inset-left));
+      padding-right: max(20px, env(safe-area-inset-right));
+      background:
+        radial-gradient(circle at 50% 28%, var(--accent-soft), transparent 58%),
+        #05070d;
+      transition: background 1.2s ease;
+    }
+
+    body.phase-vipassana {
+      --accent: var(--teal);
+      --accent-soft: var(--teal-soft);
+    }
+
+    body.phase-complete {
+      --accent: var(--done);
+      --accent-soft: rgba(212, 184, 114, 0.2);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Header */
+    header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 4px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+
+    .brand span {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .sit-badge {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Center Dial */
+    .dial-wrap {
+      position: relative;
+      width: min(74vw, 296px);
+      height: min(74vw, 296px);
+      display: grid;
+      place-items: center;
+    }
+
+    .dial-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .track-anapana {
+      fill: none;
+      stroke: rgba(227, 168, 87, 0.18);
+      stroke-width: 10;
+    }
+
+    .track-vipassana {
+      fill: none;
+      stroke: rgba(87, 179, 174, 0.16);
+      stroke-width: 10;
+    }
+
+    .prog-anapana {
+      fill: none;
+      stroke: var(--gold);
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.25s linear;
+    }
+
+    .prog-vipassana {
+      fill: none;
+      stroke: var(--teal);
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.25s linear;
+    }
+
+    .switch-marker {
+      fill: #fff2d6;
+      filter: drop-shadow(0 0 6px rgba(227, 168, 87, 0.75));
+    }
+
+    .dial-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .phase-pill {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      transition: color 0.6s ease, background 0.6s ease;
+    }
+
+    .time-main {
+      font-size: 56px;
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .phase-sub {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    /* Timeline Cues */
+    .cues {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .cue {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      transition: border-color 0.4s ease, background 0.4s ease;
+    }
+
+    .cue.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .cue-t {
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .cue-l {
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Controls */
+    .controls {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 58px;
+      border: none;
+      border-radius: 18px;
+      background: var(--accent);
+      color: #090b10;
+      font-size: 17px;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease, background 0.6s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary.running {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-sec {
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-sec:active {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-sec.on {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .footnote {
+      text-align: center;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--muted);
+      opacity: 0.85;
+      padding: 0 6px;
+    }
+
+    .dim-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.22);
+      font-size: 13px;
+      letter-spacing: 0.06em;
+    }
+
+    .dim-overlay.active {
+      opacity: 0.94;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <h1>Vipassana 20m</h1>
+        <span>5m Anapana &rarr; 15m Body Scan</span>
+      </div>
+      <div class="sit-badge" id="sitCount">0 sits</div>
+    </header>
+
+    <section class="dial-wrap" aria-label="Meditation progress">
+      <svg class="dial-svg" viewBox="0 0 260 260">
+        <!-- Full circumference = 2 * pi * 112 = 703.7168 -->
+        <!-- 0-5m = 25% (175.929), 5-20m = 75% (527.788) -->
+        <circle class="track-anapana" cx="130" cy="130" r="112"
+          stroke-dasharray="175.93 527.79" stroke-dashoffset="0" />
+        <circle class="track-vipassana" cx="130" cy="130" r="112"
+          stroke-dasharray="527.79 175.93" stroke-dashoffset="-175.93" />
+
+        <circle id="progAnapana" class="prog-anapana" cx="130" cy="130" r="112"
+          stroke-dasharray="175.93 703.72" stroke-dashoffset="175.93" />
+        <circle id="progVipassana" class="prog-vipassana" cx="130" cy="130" r="112"
+          stroke-dasharray="527.79 703.72" stroke-dashoffset="527.79"
+          transform="rotate(90 130 130)" />
+
+        <!-- 5:00 Switch Bell Marker at 90 degrees (3 o'clock after -90deg SVG rotation) -->
+        <circle class="switch-marker" cx="130" cy="242" r="6" />
+      </svg>
+
+      <div class="dial-center">
+        <div class="phase-pill" id="phasePill">Ready</div>
+        <div class="time-main" id="timeDisplay">20:00</div>
+        <div class="phase-sub" id="phaseSub">Tap Start, then lock screen</div>
+      </div>
+    </section>
+
+    <section class="cues">
+      <div class="cue" id="cueStart">
+        <div class="cue-t">00:00</div>
+        <div class="cue-l">1 Bell · Anapana</div>
+      </div>
+      <div class="cue" id="cueSwitch">
+        <div class="cue-t">05:00</div>
+        <div class="cue-l">1 Bell · Vipassana</div>
+      </div>
+      <div class="cue" id="cueEnd">
+        <div class="cue-t">20:00</div>
+        <div class="cue-l">3 Bells · Metta</div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <button class="btn-primary" id="startBtn">Start 20m Sit</button>
+      <div class="btn-row">
+        <button class="btn-sec" id="bellBtn">Test Bell</button>
+        <button class="btn-sec" id="dimBtn">Dark Curtain</button>
+        <button class="btn-sec" id="resetBtn">Reset</button>
+      </div>
+      <div class="footnote" id="statusNote">
+        Lock your iPhone screen anytime — bells chime reliably in background audio (100% offline).
+      </div>
+    </section>
+  </main>
+
+  <div class="dim-overlay" id="dimOverlay">
+    <div id="dimTime" style="font-size:28px;font-weight:300;margin-bottom:8px;font-variant-numeric:tabular-nums;">20:00</div>
+    <div>Tap anywhere to brighten</div>
+  </div>
+
+  <!-- Real 20m17s singing-bowl audio track drives timing so iOS lock screen never suspends the bells -->
+  <audio id="sessionAudio" src="./audio/vipassana_20m_5m_switch.mp3" preload="auto" playsinline></audio>
+  <audio id="previewAudio" src="./audio/bell_switch_preview.mp3" preload="auto" playsinline></audio>
+
+  <script>
+    const TOTAL_SEC = 1200;   // 20:00
+    const SWITCH_SEC = 300;   // 05:00 (Anapana -> Vipassana)
+    const CIRC = 2 * Math.PI * 112;
+    const ANA_LEN = CIRC * (SWITCH_SEC / TOTAL_SEC); // 175.93
+    const VIP_LEN = CIRC - ANA_LEN;                  // 527.79
+
+    const audio = document.getElementById('sessionAudio');
+    const previewAudio = document.getElementById('previewAudio');
+    const startBtn = document.getElementById('startBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const bellBtn = document.getElementById('bellBtn');
+    const dimBtn = document.getElementById('dimBtn');
+    const dimOverlay = document.getElementById('dimOverlay');
+    const dimTime = document.getElementById('dimTime');
+
+    const timeDisplay = document.getElementById('timeDisplay');
+    const phasePill = document.getElementById('phasePill');
+    const phaseSub = document.getElementById('phaseSub');
+    const progAnapana = document.getElementById('progAnapana');
+    const progVipassana = document.getElementById('progVipassana');
+    const cueStart = document.getElementById('cueStart');
+    const cueSwitch = document.getElementById('cueSwitch');
+    const cueEnd = document.getElementById('cueEnd');
+    const sitCountEl = document.getElementById('sitCount');
+
+    let rafId = null;
+    let wakeLock = null;
+    let lastPhase = 'ready';
+    let sessionLogged = false;
+
+    function loadSitCount() {
+      const n = parseInt(localStorage.getItem('vipassana_sits_v1') || '0', 10);
+      sitCountEl.textContent = `${n} ${n === 1 ? 'sit' : 'sits'}`;
+      return n;
+    }
+
+    function incrementSitCount() {
+      if (sessionLogged) return;
+      sessionLogged = true;
+      const n = loadSitCount() + 1;
+      localStorage.setItem('vipassana_sits_v1', String(n));
+      sitCountEl.textContent = `${n} ${n === 1 ? 'sit' : 'sits'}`;
+    }
+
+    function fmt(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function updateMediaSession(phase) {
+      if (!('mediaSession' in navigator)) return;
+      const title =
+        phase === 'anapana' ? 'Anapana · Breath (0–5m)' :
+        phase === 'vipassana' ? 'Vipassana · Body Scan (5–20m)' :
+        phase === 'complete' ? 'Sit Complete · Metta' :
+        'Vipassana 20m Timer';
+
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title,
+        artist: '5m Anapana → 15m Vipassana',
+        album: '20m Singing Bowl Timer',
+        artwork: [
+          { src: './icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: './icon-512.png', sizes: '512x512', type: 'image/png' }
+        ]
+      });
+
+      navigator.mediaSession.setActionHandler('play', () => startSession());
+      navigator.mediaSession.setActionHandler('pause', () => pauseSession());
+    }
+
+    function render(elapsed) {
+      const clamped = Math.min(elapsed, TOTAL_SEC);
+      const remaining = Math.max(0, TOTAL_SEC - clamped);
+      const tStr = fmt(remaining);
+      timeDisplay.textContent = tStr;
+      dimTime.textContent = tStr;
+
+      // Arcs
+      const anaProgress = Math.min(1, clamped / SWITCH_SEC);
+      progAnapana.style.strokeDashoffset = String(ANA_LEN * (1 - anaProgress));
+
+      const vipProgress = clamped <= SWITCH_SEC ? 0 : Math.min(1, (clamped - SWITCH_SEC) / (TOTAL_SEC - SWITCH_SEC));
+      progVipassana.style.strokeDashoffset = String(VIP_LEN * (1 - vipProgress));
+
+      // Phase
+      let phase = 'ready';
+      if (elapsed === 0 && audio.paused) {
+        phase = 'ready';
+      } else if (elapsed < SWITCH_SEC) {
+        phase = 'anapana';
+      } else if (elapsed < TOTAL_SEC) {
+        phase = 'vipassana';
+      } else {
+        phase = 'complete';
+      }
+
+      document.body.classList.toggle('phase-vipassana', phase === 'vipassana');
+      document.body.classList.toggle('phase-complete', phase === 'complete');
+
+      cueStart.classList.toggle('active', phase === 'anapana');
+      cueSwitch.classList.toggle('active', phase === 'vipassana');
+      cueEnd.classList.toggle('active', phase === 'complete');
+
+      if (phase === 'ready') {
+        phasePill.textContent = 'Ready';
+        phaseSub.textContent = 'Tap Start, then lock screen';
+      } else if (phase === 'anapana') {
+        const toSwitch = fmt(SWITCH_SEC - elapsed);
+        phasePill.textContent = 'Anapana · Breath';
+        phaseSub.textContent = `Switch bell in ${toSwitch}`;
+      } else if (phase === 'vipassana') {
+        phasePill.textContent = 'Vipassana · Body Scan';
+        phaseSub.textContent = 'Equanimity · Head to toes';
+      } else {
+        phasePill.textContent = 'Complete · Metta';
+        phaseSub.textContent = 'May all beings be peaceful';
+        incrementSitCount();
+      }
+
+      if (phase !== lastPhase) {
+        lastPhase = phase;
+        updateMediaSession(phase);
+      }
+    }
+
+    function tick() {
+      render(audio.currentTime || 0);
+      if (!audio.paused && !audio.ended) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => { wakeLock = null; });
+        }
+      } catch (_) {}
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) {
+        wakeLock.release().catch(() => {});
+        wakeLock = null;
+      }
+    }
+
+    async function startSession() {
+      previewAudio.pause();
+      previewAudio.currentTime = 0;
+      if (audio.ended || audio.currentTime >= TOTAL_SEC) {
+        audio.currentTime = 0;
+        sessionLogged = false;
+      }
+      try {
+        await audio.play();
+        startBtn.textContent = 'Pause';
+        startBtn.classList.add('running');
+        updateMediaSession(audio.currentTime < SWITCH_SEC ? 'anapana' : 'vipassana');
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+        tick();
+      } catch (err) {
+        phaseSub.textContent = 'Tap Start again to enable audio';
+      }
+    }
+
+    function pauseSession() {
+      audio.pause();
+      cancelAnimationFrame(rafId);
+      startBtn.textContent = audio.currentTime > 0 ? 'Resume' : 'Start 20m Sit';
+      startBtn.classList.remove('running');
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+      render(audio.currentTime || 0);
+    }
+
+    function resetSession() {
+      audio.pause();
+      audio.currentTime = 0;
+      sessionLogged = false;
+      cancelAnimationFrame(rafId);
+      releaseWakeLock();
+      startBtn.textContent = 'Start 20m Sit';
+      startBtn.classList.remove('running');
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
+      render(0);
+    }
+
+    startBtn.addEventListener('click', () => {
+      if (audio.paused) startSession();
+      else pauseSession();
+    });
+
+    resetBtn.addEventListener('click', resetSession);
+
+    bellBtn.addEventListener('click', () => {
+      previewAudio.currentTime = 0;
+      previewAudio.play().catch(() => {});
+      bellBtn.classList.add('on');
+      bellBtn.textContent = 'Bell Playing…';
+      setTimeout(() => {
+        bellBtn.classList.remove('on');
+        bellBtn.textContent = 'Test Bell';
+      }, 2200);
+    });
+
+    dimBtn.addEventListener('click', () => {
+      dimOverlay.classList.add('active');
+      requestWakeLock();
+    });
+
+    dimOverlay.addEventListener('click', () => {
+      dimOverlay.classList.remove('active');
+      releaseWakeLock();
+    });
+
+    audio.addEventListener('ended', () => {
+      cancelAnimationFrame(rafId);
+      incrementSitCount();
+      render(TOTAL_SEC);
+      startBtn.textContent = 'Start New Sit';
+      startBtn.classList.remove('running');
+    });
+
+    // Re-sync display immediately when waking phone from lock screen
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        render(audio.currentTime || 0);
+        if (!audio.paused) tick();
+      }
+    });
+
+    // Register Offline Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    loadSitCount();
+    render(0);
+  </script>
+</body>
+</html>
